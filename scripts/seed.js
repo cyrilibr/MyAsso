@@ -50,8 +50,8 @@ async function main () {
     const [student, second] = await User.create([
       { email: 'demo.student@edu.devinci.fr', passwordHash, role: 'APPLICANT' },
       { email: 'demo.second@edu.devinci.fr', passwordHash, role: 'APPLICANT' }
-    ], { session })
-    await ApplicantProfile.create([{ userId: student._id, firstName: 'Camille', lastName: 'Démo', promotion: 'A4', specialization: 'Data', bio: 'Profil entièrement fictif.', currentAssociations: [associations[7]._id] }, { userId: second._id, firstName: 'Alex', lastName: 'Démo', promotion: 'A3' }], { session })
+    ], { session, ordered: true })
+    await ApplicantProfile.create([{ userId: student._id, firstName: 'Camille', lastName: 'Démo', promotion: 'A4', specialization: 'Data', bio: 'Profil entièrement fictif.', currentAssociations: [associations[7]._id] }, { userId: second._id, firstName: 'Alex', lastName: 'Démo', promotion: 'A3' }], { session, ordered: true })
     const normal = ['SUBMITTED', 'UNDER_REVIEW', 'FORM_VALIDATED', 'INTERVIEW_PROPOSED', 'INTERVIEW_SCHEDULED']
     const histories = [normal.slice(0, 1), normal.slice(0, 2), normal.slice(0, 3), normal.slice(0, 4), normal, [...normal, 'WAITLISTED'], [...normal, 'ACCEPTED'], ['SUBMITTED', 'UNDER_REVIEW', 'REJECTED'], ['SUBMITTED', 'WITHDRAWN']]
     let rank = 0

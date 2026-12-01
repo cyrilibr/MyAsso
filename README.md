@@ -29,3 +29,12 @@ For Atlas, configure MONGO_URI and JWT_SECRET in .env, set APP_ORIGIN to your we
 The initial lockfile was inherited from the professor template. It needs regeneration after adding Mongoose and the React workspace. Setup runs npm install; CI generates a candidate lock, runs npm ci and fails if the committed lock is stale. No dependency lock or passing CI result has been fabricated.
 
 Existing DevOps liveness/version/info endpoints are retained. The demonstration error endpoint is limited to test/development. The application is an implementation increment, not a certified submission-ready release: integration, CI, frontend build and security/performance verification remain unexecuted in the editing environment.
+
+## Documentation and verification
+
+- [Final audit and limitations](docs/final-audit.md)
+- [SRS traceability matrix](docs/requirements-traceability.md)
+- [Architecture](docs/architecture.md), [API](docs/api.md), [Database](docs/database.md), [Security](docs/security.md)
+- [Testing](docs/testing.md), [Deployment](docs/deployment.md), [Demo guide](docs/demo-guide.md), [Proposed Jira backlog](docs/jira-backlog.md)
+
+Postman collection and local environment are available in postman/.
