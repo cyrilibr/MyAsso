@@ -2,15 +2,26 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from './api.js'
 export const STATUS = {
-  SUBMITTED: 'Déposée', UNDER_REVIEW: 'En cours d’étude', FORM_VALIDATED: 'Formulaire validé',
-  INTERVIEW_PROPOSED: 'Entretien proposé', INTERVIEW_SCHEDULED: 'Entretien planifié',
-  ACCEPTED: 'Acceptée', WAITLISTED: 'Liste d’attente', REJECTED: 'Refusée', WITHDRAWN: 'Retirée'
+  SUBMITTED: 'Déposée',
+  UNDER_REVIEW: 'En cours d’étude',
+  FORM_VALIDATED: 'Formulaire validé',
+  INTERVIEW_PROPOSED: 'Entretien proposé',
+  INTERVIEW_SCHEDULED: 'Entretien planifié',
+  ACCEPTED: 'Acceptée',
+  WAITLISTED: 'Liste d’attente',
+  REJECTED: 'Refusée',
+  WITHDRAWN: 'Retirée'
 }
 const ACTION = {
-  SUBMITTED: 'Attendre la prise en charge', UNDER_REVIEW: 'Attendre la validation du formulaire',
-  FORM_VALIDATED: 'Attendre les créneaux', INTERVIEW_PROPOSED: 'Choisir un créneau',
-  INTERVIEW_SCHEDULED: 'Consulter son entretien', WAITLISTED: 'Attendre la décision',
-  ACCEPTED: 'Admission confirmée', REJECTED: 'Décision finale', WITHDRAWN: 'Candidature retirée'
+  SUBMITTED: 'Attendre la prise en charge',
+  UNDER_REVIEW: 'Attendre la validation du formulaire',
+  FORM_VALIDATED: 'Attendre les créneaux',
+  INTERVIEW_PROPOSED: 'Choisir un créneau',
+  INTERVIEW_SCHEDULED: 'Consulter son entretien',
+  WAITLISTED: 'Attendre la décision',
+  ACCEPTED: 'Admission confirmée',
+  REJECTED: 'Décision finale',
+  WITHDRAWN: 'Candidature retirée'
 }
 export const activeStatuses = ['SUBMITTED', 'UNDER_REVIEW', 'FORM_VALIDATED', 'INTERVIEW_PROPOSED', 'INTERVIEW_SCHEDULED', 'WAITLISTED']
 export const fmtDate = value => value ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(value)) : 'Non définie'
@@ -59,7 +70,8 @@ export function AssociationCard ({ association }) {
   </article>
 }
 export function ApplicationList ({ items, recruiter = false }) {
-  return items.length === 0 ? <Empty>Aucune candidature.</Empty> : <div className='table-wrap'><table><thead><tr><th>{recruiter ? 'Candidat' : 'Association'}</th><th>Statut</th><th>Préférence</th><th>Date</th><th>Entretien</th><th>Prochaine étape</th><th><span className='sr-only'>Détails</span></th></tr></thead>
+  if (items.length === 0) return <Empty>Aucune candidature.</Empty>
+  return <div className='table-wrap'><table><thead><tr><th>{recruiter ? 'Candidat' : 'Association'}</th><th>Statut</th><th>Préférence</th><th>Date</th><th>Entretien</th><th>Prochaine étape</th><th><span className='sr-only'>Détails</span></th></tr></thead>
     <tbody>{items.map(row => <tr key={row._id}><td><strong>{recruiter ? ((row.candidate?.firstName || '') + ' ' + (row.candidate?.lastName || '')).trim() || 'Profil incomplet' : row.association?.name || 'Association'}</strong></td><td><Badge status={row.status} /></td><td>{row.preferenceRank || '—'}</td><td>{fmtDate(row.submittedAt)}</td><td>{row.interview?.status === 'CONFIRMED' ? fmtDate(row.interview.confirmedSlot.start) : '—'}</td><td>{row.status === 'INTERVIEW_SCHEDULED' && row.interview?.status !== 'CONFIRMED' ? (row.interview?.status === 'PROPOSED' ? 'Choisir un nouveau créneau' : 'Attendre de nouveaux créneaux') : ACTION[row.status]}</td><td><Link className='text-link' to={'/applications/' + row._id}>Ouvrir</Link></td></tr>)}</tbody></table></div>
 }
 export function Pagination ({ page, limit, total, setPage }) {

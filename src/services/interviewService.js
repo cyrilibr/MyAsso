@@ -32,7 +32,7 @@ export async function propose (user, appId, input, changesAllowed = true) {
     const previous = await Interview.findOne({ applicationId: app._id }).session(session)
     if (app.status === 'FORM_VALIDATED') await changeStatus(app, 'INTERVIEW_PROPOSED', 'PROPOSAL', session)
     else if (!['INTERVIEW_PROPOSED', 'INTERVIEW_SCHEDULED'].includes(app.status) || (previous?.status === 'CONFIRMED' && !previous.changeRequestedAt)) fail(409, 'INVALID_TRANSITION', 'Interview proposals are unavailable')
-    const interview = await Interview.findOneAndUpdate({ applicationId: app._id }, { $set: { proposedSlots: slots, changesAllowed, status: 'PROPOSED', confirmedSlot: null, changeRequestedAt: null }, $setOnInsert: { applicantId: app.applicantId, associationId: app.associationId } }, { upsert: true, new: true, runValidators: true, session })
+    const interview = await Interview.findOneAndUpdate({ applicationId: app._id }, { $set: { proposedSlots: slots, changesAllowed, status: 'PROPOSED', confirmedSlot: null, changeRequestedAt: null }, $setOnInsert: { applicantId: app.applicantId, associationId: app.associationId } }, { upsert: true, returnDocument: 'after', runValidators: true, session })
     await notify(app.applicantId, 'INTERVIEW', 'New interview slots available', app._id, session)
     return interview.id
   })

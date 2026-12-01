@@ -9,10 +9,9 @@ import { Loading } from './ui.jsx'
 import './styles.css'
 function Shell () {
   const { user } = useAuth()
-  const nav = user ? user.role === 'APPLICANT'
-    ? [['/dashboard', 'Tableau de bord'], ['/associations', 'Associations'], ['/applications', 'Candidatures'], ['/preferences', 'Préférences'], ['/interviews', 'Entretiens'], ['/notifications', 'Notifications'], ['/profile', 'Profil'], ['/account', 'Compte']]
-    : [['/dashboard', 'Tableau de bord'], ['/applications', 'Candidats'], ['/association/settings', 'Mon association'], ['/interviews', 'Entretiens'], ['/notifications', 'Notifications'], ['/account', 'Compte']]
-    : [['/associations', 'Associations'], ['/login', 'Connexion']]
+  let nav = [['/associations', 'Associations'], ['/login', 'Connexion']]
+  if (user?.role === 'APPLICANT') nav = [['/dashboard', 'Tableau de bord'], ['/associations', 'Associations'], ['/applications', 'Candidatures'], ['/preferences', 'Préférences'], ['/interviews', 'Entretiens'], ['/notifications', 'Notifications'], ['/profile', 'Profil'], ['/account', 'Compte']]
+  if (user?.role === 'ASSOCIATION') nav = [['/dashboard', 'Tableau de bord'], ['/applications', 'Candidats'], ['/association/settings', 'Mon association'], ['/interviews', 'Entretiens'], ['/notifications', 'Notifications'], ['/account', 'Compte']]
   return <><a className='skip' href='#main'>Aller au contenu</a><header className='topbar'><Link className='brand' to='/'><span className='brand-icon'>M+</span>MyAsso<span className='brand-dot'>.</span></Link><nav aria-label='Navigation principale'>{nav.map(([url, name]) => <NavLink key={url} to={url}>{name}</NavLink>)}</nav>{!user && <Link className='button compact' to='/register'>S’inscrire</Link>}</header><main id='main' className='container'><Outlet /></main><footer><span>MyAsso © {new Date().getFullYear()}</span><span>Projet académique indépendant · Vie associative étudiante</span></footer></>
 }
 function Protected ({ role }) {

@@ -8,7 +8,7 @@ import { check, fail, found, id } from '../utils/http.js'
 // Updating a shared applicant document creates a write conflict between concurrent
 // submissions, ranking, deletion and interview bookings. Mongo retries transactions.
 export async function lockApplicant (applicantId, session) {
-  return found(await User.findOneAndUpdate({ _id: applicantId, role: 'APPLICANT', deletedAt: null }, { $inc: { revision: 1 } }, { new: true, session }).select('+rankGeneration'))
+  return found(await User.findOneAndUpdate({ _id: applicantId, role: 'APPLICANT', deletedAt: null }, { $inc: { revision: 1 } }, { returnDocument: 'after', session }).select('+rankGeneration'))
 }
 export async function notify (recipientId, type, message, applicationId, session) {
   await Notification.create([{ recipientId, type, message, applicationId }], { session })
@@ -48,7 +48,7 @@ export async function submit (user, associationId, confirmed) {
   check(confirmed === true, 'Explicit external form submission confirmation required')
   return transaction(async session => {
     const applicant = await lockApplicant(user._id, session)
-    const association = found(await Association.findOneAndUpdate({ _id: id(associationId), published: true }, { $inc: { revision: 1 } }, { new: true, session }).select('+ownerUserId'))
+    const association = found(await Association.findOneAndUpdate({ _id: id(associationId), published: true }, { $inc: { revision: 1 } }, { returnDocument: 'after', session }).select('+ownerUserId'))
     if (!recruiting(association) || !association.applicationFormUrl) fail(409, 'RECRUITMENT_CLOSED', 'Recruitment is closed or no form is configured')
     if (await Application.exists({ applicantId: user._id, associationId }).session(session)) fail(409, 'DUPLICATE_APPLICATION', 'You already applied to this association')
     const rank = 1 + await Application.countDocuments({ applicantId: user._id, preferenceRank: { $ne: null } }).session(session)

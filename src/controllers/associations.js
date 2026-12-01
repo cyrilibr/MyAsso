@@ -49,7 +49,7 @@ router.patch('/mine', authenticate, role('ASSOCIATION'), asyncRoute(async (req, 
     else if (key === 'applicationDeadline') patch[key] = val === null ? null : date(val)
     else patch[key] = bool(val)
   }
-  const row = found(await Association.findOneAndUpdate({ ownerUserId: req.user._id }, { $set: patch, $inc: { revision: 1 } }, { new: true, runValidators: true }))
+  const row = found(await Association.findOneAndUpdate({ ownerUserId: req.user._id }, { $set: patch, $inc: { revision: 1 } }, { returnDocument: 'after', runValidators: true }))
   res.json(associationView(row))
 }))
 export const profileRouter = Router()
@@ -68,6 +68,6 @@ profileRouter.patch('/', asyncRoute(async (req, res) => {
       patch[key] = ids
     } else patch[key] = string(value, sizes[key])
   }
-  res.json(found(await ApplicantProfile.findOneAndUpdate({ userId: req.user._id }, { $set: patch }, { new: true, runValidators: true })))
+  res.json(found(await ApplicantProfile.findOneAndUpdate({ userId: req.user._id }, { $set: patch }, { returnDocument: 'after', runValidators: true })))
 }))
 export default router
