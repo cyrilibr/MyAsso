@@ -14,7 +14,7 @@ suite('database-backed recruitment', () => {
   let association
   let application
   beforeAll(async () => {
-    if (!/\/myasso_test(?:\?|$)/.test(uri)) throw new Error('Tests require an isolated myasso_test database')
+    if (!/^mongodb:\/\/(127\.0\.0\.1|localhost):27017\/myasso_test(?:\?|$)/.test(uri)) throw new Error('Tests require an isolated myasso_test database')
     process.env.JWT_SECRET = 'test-secret-not-for-production-1234567890'
     await connectToDb(uri)
     const email = 'recruiter-' + Date.now() + '@example.invalid'

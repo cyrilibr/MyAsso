@@ -98,10 +98,11 @@ dashboard.get('/', authenticate, asyncRoute(async (req, res) => {
   const counts = Object.fromEntries(STATUSES.map(s => [s, rows.filter(x => x.status === s).length]))
   const recent = await queryApplications(req.user, { limit: '5' })
   const upcoming = await Interview.find({ ...filter, status: 'CONFIRMED', 'confirmedSlot.start': { $gte: new Date() } }).populate('associationId', 'name').sort({ 'confirmedSlot.start': 1 }).limit(10).lean()
+  const recentNotifications = await Notification.find({ recipientId: req.user._id }).sort({ createdAt: -1 }).limit(5).lean()
   const unread = await Notification.countDocuments({ recipientId: req.user._id, readAt: null })
   const preferences = candidate ? [] : await queryApplications(req.user, { sort: 'rank', limit: '100' })
   const recruitingAssociations = candidate ? [] : await Association.find({ published: true, recruitmentOpen: true, $or: [{ applicationDeadline: null }, { applicationDeadline: { $gt: new Date() } }] }).select('name category applicationDeadline').sort({ applicationDeadline: 1 }).limit(10).lean()
-  res.json({ counts, total: rows.length, active: rows.filter(x => ACTIVE.includes(x.status)).length, recent: recent.items, upcoming, unread, preferences: candidate ? [] : preferences.items.filter(x => ACTIVE.includes(x.status)), recruitingAssociations, recruitment: association ? { open: association.recruitmentOpen, deadline: association.applicationDeadline } : null })
+  res.json({ counts, total: rows.length, active: rows.filter(x => ACTIVE.includes(x.status)).length, recent: recent.items, upcoming, unread, recentNotifications, preferences: candidate ? [] : preferences.items.filter(x => ACTIVE.includes(x.status)), recruitingAssociations, recruitment: association ? { open: association.recruitmentOpen, deadline: association.applicationDeadline } : null })
 }))
 export const account = Router()
 account.delete('/', authenticate, role('APPLICANT'), asyncRoute(async (req, res) => {
