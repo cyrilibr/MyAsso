@@ -1,0 +1,5 @@
+# Security and privacy
+
+Passwords use bcrypt with cost 12 and a 12-character minimum. JWT HS256 uses a private environment secret with issuer/audience checks, eight-hour expiry, HTTP-only SameSite=Lax cookies, Secure in production and database session version revocation (logout revokes all sessions). State-changing requests require a custom header and an exact allowed Origin if present; use HTTPS in deployment. Helmet, auth rate limiting and JSON size limits are configured. Role and ownership checks are server-side; association accounts see candidate information for their own applications only. Public catalog responses omit owner identifiers. No token in localStorage. Form responses remain outside MyAsso.
+
+Deletion anonymizes the applicant and withdraws active applications in a transaction, retains application history, clears notifications and revokes sessions. No institutional retention periods are asserted. Production privacy/penetration/security and dependency audit are pending; this is not a security certification. Email validation checks the domain, not ownership of a real student inbox (no institutional verification service provided).

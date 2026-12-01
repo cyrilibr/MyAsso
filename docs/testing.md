@@ -1,0 +1,5 @@
+# Testing
+
+Run npm install to refresh the inherited lockfile, npm run lint, npm run lint:client, npm run test:client, npm run build. Start the local replica set and set MONGO_TEST_URI=mongodb://127.0.0.1:27017/myasso_test?replicaSet=rs0 before npm test -- --coverage. Tests intentionally do not use MONGO_URI, production or shared Atlas. When MONGO_TEST_URI is absent, the DB lifecycle suite is skipped and must not be reported as passed. Use an isolated test database.
+
+Coverage thresholds are configured in vitest.config.js: 80% lines, functions, statements and branches. The suite currently includes inherited DevOps tests, pure recruitment rules, API security/readiness, a database-backed lifecycle suite and frontend shared-component tests. Comprehensive cross-ownership, race-condition, failure rollback, rank swaps, overlap, full browser end-to-end, keyboard accessibility and performance tests are still required. CI is configured to run lint, tests, coverage and build; no CI run or report was available from the fork during delivery.
