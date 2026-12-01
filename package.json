@@ -11,8 +11,12 @@
     "dev": "nodemon src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint .",
-    "provision:association": "node scripts/provision-association.js"
+    "lint": "eslint src test scripts vitest.config.js --ext .js",
+    "provision:association": "node scripts/provision-association.js",
+    "lint:client": "npm run lint --workspace client",
+    "dev:client": "npm run dev --workspace client",
+    "test:client": "npm run test --workspace client",
+    "build": "npm run build --workspace client"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
@@ -37,5 +41,8 @@
     "nodemon": "^3.1.11",
     "supertest": "^7.0.0",
     "vitest": "^4.0.13"
-  }
+  },
+  "workspaces": [
+    "client"
+  ]
 }
