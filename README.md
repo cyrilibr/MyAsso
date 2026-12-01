@@ -36,7 +36,7 @@ Ne jamais publier le fichier .env. Pour développer et voir les modifications Re
 
 ## MongoDB Atlas (Lab 7)
 
-Le projet utilise la même base de code avec Atlas ou MongoDB local. Pour Atlas, créer une base de développement, configurer MONGO_URI dans .env sans partager le mot de passe, et lancer npm start. La démonstration locale peut fonctionner sans Atlas. Voir docs/deployment.md.
+Le projet utilise la même base de code avec Atlas ou MongoDB local. Atlas est facultatif pour la démonstration locale, mais demandé au Lab 7. Pour utiliser Atlas, choisir une base nommée myasso_demo dans MONGO_URI, puis relancer npm run setup. Les données de démonstration sont fictives et le script ne supprime aucune base. Voir docs/deployment.md.
 
 ## Vérification
 
@@ -50,7 +50,7 @@ npm run build
 
 Les tests d'intégration utilisent une base locale isolée, pas Atlas. GitHub Actions configure cette base automatiquement. Voir [testing](docs/testing.md) et [l'audit](docs/final-audit.md).
 
-Le premier CI a installé les dépendances, démarré MongoDB, validé 3 tests frontend et compilé React. Les corrections de formatage et le vrai package-lock.json généré par CI sont désormais intégrés. Les tests backend et la couverture doivent encore être exécutés.
+Le [CI du commit 37bbf24](https://github.com/cyrilibr/MyAsso/actions/runs/46660771550) a réussi : 38 tests backend, 3 tests frontend, lint et compilation. Couverture backend : lignes 95,95 %, instructions 93,35 %, fonctions 91,24 %, branches 90,03 %. Les essais Atlas et navigateur restent à faire.
 
 ## Documentation
 

@@ -13,7 +13,12 @@ if (!fs.existsSync('.env')) {
   console.log('Created private local .env. Demo password is stored there.')
 }
 run('npm', ['ci'])
-run('docker', ['compose', 'up', '-d', '--wait'])
-run('npm', ['run', 'seed'])
+process.loadEnvFile('.env')
+if (process.env.MONGO_URI?.startsWith('mongodb+srv://')) {
+  run('npm', ['run', 'seed', '--', '--atlas'])
+} else {
+  run('docker', ['compose', 'up', '-d', '--wait'])
+  run('npm', ['run', 'seed'])
+}
 run('npm', ['run', 'build'])
 console.log('Setup complete. Run npm start and open http://localhost:3000.')

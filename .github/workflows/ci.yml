@@ -35,8 +35,45 @@ jobs:
         if: always()
         run: npm run test:client
       - name: Production build
+        id: build
         if: always()
+        env:
+          NODE_ENV: production
         run: npm run build
+      - name: Check local demo startup
+        if: steps.build.outcome == 'success'
+        env:
+          NODE_ENV: development
+          MONGO_URI: mongodb://127.0.0.1:27017/myasso_dev?replicaSet=rs0
+          JWT_SECRET: local-ci-demo-only-not-a-real-secret-12345
+          DEMO_PASSWORD: fictional-ci-demo-password
+          APP_ORIGIN: http://localhost:3000
+        run: |
+          npm run seed
+          node src/index.js &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000/api/health
+          curl -fsS http://localhost:3000/ | grep -q MyAsso
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          const base = 'http://localhost:3000/api'
+          const directory = await fetch(base + '/associations')
+          assert.equal(directory.status, 200)
+          const data = await directory.json()
+          assert.equal(data.total, 11)
+          const login = await fetch(base + '/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-MyAsso-Request': '1' },
+            body: JSON.stringify({ email: 'demo.student@edu.devinci.fr', password: process.env.DEMO_PASSWORD })
+          })
+          assert.equal(login.status, 200)
+          const cookie = login.headers.get('set-cookie').split(';')[0]
+          const dashboard = await fetch(base + '/dashboard', { headers: { Cookie: cookie } })
+          assert.equal(dashboard.status, 200)
+          assert.equal((await dashboard.json()).total, 9)
+          console.log('Demo catalog, login and dashboard verified.')
+          JS
       - name: Upload coverage and resolved lockfile
         if: always()
         uses: actions/upload-artifact@v4

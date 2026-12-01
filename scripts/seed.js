@@ -22,10 +22,15 @@ const day = 86400000
 async function main () {
   const uri = process.env.MONGO_URI || ''
   const password = process.env.DEMO_PASSWORD
-  if (process.env.NODE_ENV === 'production' || !/^mongodb:\/\/(127\.0\.0\.1|localhost):27017\/myasso_dev(?:\?|$)/.test(uri)) throw new Error('Seed only supports the local myasso_dev database')
+  // Atlas seeding must be explicitly requested and use a separate demo database.
+  const atlas = process.argv.includes('--atlas')
+  const localUri = /^mongodb:\/\/(127\.0\.0\.1|localhost):27017\/myasso_dev(?:\?|$)/
+  const atlasUri = /^mongodb\+srv:\/\/[^/]+\/myasso_demo(?:\?|$)/
+  const allowed = atlas ? atlasUri.test(uri) : localUri.test(uri)
+  if (process.env.NODE_ENV === 'production' || !allowed) throw new Error('Use local myasso_dev or explicitly selected Atlas myasso_demo')
   if (!validPassword(password)) throw new Error('Set DEMO_PASSWORD in .env to a strong fictional account password')
   await connectToDb(uri)
-  if (mongoose.connection.name !== 'myasso_dev') throw new Error('Unexpected database')
+  if (mongoose.connection.name !== (atlas ? 'myasso_demo' : 'myasso_dev')) throw new Error('Unexpected database')
   const passwordHash = await bcrypt.hash(password, 12)
   await transaction(async session => {
     if (await User.exists({ email: 'demo.student@edu.devinci.fr' }).session(session)) {
@@ -78,4 +83,4 @@ async function main () {
   })
   console.log('Fictional demo accounts: demo.student@edu.devinci.fr, demo.second@edu.devinci.fr, demo.robotique@example.invalid (password in local .env)')
 }
-try { await main() } catch { console.error('Demo seed failed. Verify local database and DEMO_PASSWORD. No reset performed.'); process.exitCode = 1 } finally { await disconnectDb() }
+try { await main() } catch { console.error('Demo seed failed. Verify the selected demo database and DEMO_PASSWORD. No reset performed.'); process.exitCode = 1 } finally { await disconnectDb() }

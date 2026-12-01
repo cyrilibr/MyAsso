@@ -1,7 +1,21 @@
-# Deployment
+# Local demonstration and Atlas
 
-For local development run npm run setup, then npm run dev:all. The setup command requires local Docker and access to the npm registry. It generates a local JWT secret and demo password if .env is absent.
+No paid hosting or public deployment is needed for the student presentation.
 
-For production: use supported Node, npm install to generate the lock once, then npm ci with the committed lock, npm run build, and NODE_ENV=production npm start. Set MONGO_URI to a transaction-capable Atlas cluster, JWT_SECRET to a secret of at least 32 characters, APP_ORIGIN to the exact HTTPS origin, PORT as required. Put Express behind an HTTPS reverse proxy or managed HTTPS hosting; do not expose an unauthenticated MongoDB port. The built SPA is served by Express after API routes.
+## Local MongoDB (recommended for the presentation)
 
-Configure Atlas IP access and a least-privilege database user. Confirm startup message "Connected to MongoDB : <database>" and /api/health. No Atlas cluster, production deployment, external paid infrastructure or DNS was configured in this editing session.
+1. Install Node.js 22.12+ and open Docker Desktop.
+2. Open the MyAsso folder in VS Code and run npm run setup.
+3. Run npm start and open http://localhost:3000.
+
+Setup installs the locked dependencies, creates private local secrets if .env does not exist, starts the local MongoDB replica set, seeds the fictional accounts, and builds React. Later starts require only npm start (with Docker running).
+
+## Atlas (Lab 7)
+
+Create a free cluster, allow your current IP in Network Access, and create a database user limited to the demonstration database. Copy the Drivers connection URI into your local .env and include the database name myasso_demo before the query string. Do not share that URI, and do not commit .env. Keep JWT_SECRET and DEMO_PASSWORD from your existing setup.
+
+Run npm run setup again, then npm start. When MONGO_URI starts with mongodb+srv://, setup uses Atlas instead of starting Docker. Demo seeding is permitted only with the explicit Atlas option and database name myasso_demo. It never resets an existing database. To return to the offline local demo, restore the original localhost URI in .env.
+
+A successful connection prints Connected to MongoDB followed by the database name. /api/health must report ready. Actual Atlas connectivity is not yet verified.
+
+If a public deployment is ever required, use HTTPS with Secure cookies and the exact HTTPS APP_ORIGIN. It is not part of the current demonstration scope.
