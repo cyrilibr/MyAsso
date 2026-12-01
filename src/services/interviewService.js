@@ -1,4 +1,4 @@
-import { Interview } from '../models/index.js'
+import { Association, Interview } from '../models/index.js'
 import { transaction } from '../db/mongo.js'
 import { check, fail, found, fields, list, date, string, url, bool, id } from '../utils/http.js'
 import { scopedApplication, lockApplicant, changeStatus, notify, associationFor } from './applicationService.js'
@@ -9,9 +9,15 @@ export function validateSlots (input) {
     check(start > new Date(), 'Interview must be in the future')
     const duration = value.duration
     check(Number.isInteger(duration) && duration >= 5 && duration <= 240, 'Duration must be between 5 and 240 minutes')
-    return { start, end: new Date(start.getTime() + duration * 60000), duration,
-      location: string(value.location ?? '', 300), room: string(value.room ?? '', 100),
-      meetingUrl: url(value.meetingUrl ?? ''), instructions: string(value.instructions ?? '', 1000) }
+    return {
+      start,
+      end: new Date(start.getTime() + duration * 60000),
+      duration,
+      location: string(value.location ?? '', 300),
+      room: string(value.room ?? '', 100),
+      meetingUrl: url(value.meetingUrl ?? ''),
+      instructions: string(value.instructions ?? '', 1000)
+    }
   }, 20)
   check(slots.length > 0, 'At least one slot is required')
   check(new Set(slots.map(x => x.start.getTime())).size === slots.length, 'Duplicate slots')
@@ -53,7 +59,6 @@ export async function confirm (user, appId, slotId) {
   })
 }
 async function associationForOwner (associationId, session) {
-  const { Association } = await import('../models/index.js')
   return found(await Association.findById(associationId).select('+ownerUserId').session(session))
 }
 export async function requestChange (user, appId, cancel) {

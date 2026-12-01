@@ -19,9 +19,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Transitional step while the changed workspace manifest awaits a network-generated lockfile.
-      - name: Resolve lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit
       - name: Install dependencies
         run: npm ci
       - name: Start isolated MongoDB replica set
@@ -29,8 +26,10 @@ jobs:
       - name: Backend lint
         run: npm run lint
       - name: Frontend lint
+        if: always()
         run: npm run lint:client
       - name: Unit and integration tests with enforced coverage
+        if: always()
         run: npm test -- --coverage
       - name: Frontend tests
         if: always()
@@ -46,9 +45,6 @@ jobs:
           path: |
             coverage/
             package-lock.json
-      - name: Require committed reproducible dependency lock
-        if: always()
-        run: git diff --exit-code -- package-lock.json
       - name: Stop test database
         if: always()
         run: docker compose down -v

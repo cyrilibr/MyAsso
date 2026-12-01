@@ -35,10 +35,12 @@ export const role = expected => (req, _res, next) => {
 }
 export function browserSecurity (req, res, next) {
   const origin = req.get('origin')
-  const allowed = process.env.APP_ORIGIN || 'http://localhost:5173'
-  if (origin && origin !== allowed) return next(Object.assign(new Error('Origin not allowed'), { status: 403, code: 'ORIGIN_FORBIDDEN' }))
-  if (origin === allowed) {
-    res.set('Access-Control-Allow-Origin', allowed)
+  const allowedOrigins = [process.env.APP_ORIGIN || 'http://localhost:3000']
+  // Vite is a separate development server. The built application uses port 3000.
+  if (process.env.NODE_ENV !== 'production') allowedOrigins.push('http://localhost:5173', 'http://localhost:3000')
+  if (origin && !allowedOrigins.includes(origin)) return next(Object.assign(new Error('Origin not allowed'), { status: 403, code: 'ORIGIN_FORBIDDEN' }))
+  if (origin && allowedOrigins.includes(origin)) {
+    res.set('Access-Control-Allow-Origin', origin)
     res.set('Access-Control-Allow-Credentials', 'true')
     res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS')
     res.set('Access-Control-Allow-Headers', 'Content-Type, X-MyAsso-Request')

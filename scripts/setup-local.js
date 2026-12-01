@@ -12,7 +12,8 @@ if (!fs.existsSync('.env')) {
   fs.writeFileSync('.env', env, { flag: 'wx', mode: 0o600 })
   console.log('Created private local .env. Demo password is stored there.')
 }
-run('npm', ['install'])
+run('npm', ['ci'])
 run('docker', ['compose', 'up', '-d', '--wait'])
 run('npm', ['run', 'seed'])
-console.log('Local setup complete. Run npm run dev:all.')
+run('npm', ['run', 'build'])
+console.log('Setup complete. Run npm start and open http://localhost:3000.')

@@ -101,9 +101,15 @@ export async function anonymize (user) {
   })
 }
 export const nextAction = status => ({
-  SUBMITTED: 'Await review', UNDER_REVIEW: 'Await form verification', FORM_VALIDATED: 'Await interview slots',
-  INTERVIEW_PROPOSED: 'Choose a slot', INTERVIEW_SCHEDULED: 'Attend interview', WAITLISTED: 'Await final decision',
-  ACCEPTED: 'Accepted', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn'
+  SUBMITTED: 'Await review',
+  UNDER_REVIEW: 'Await form verification',
+  FORM_VALIDATED: 'Await interview slots',
+  INTERVIEW_PROPOSED: 'Choose a slot',
+  INTERVIEW_SCHEDULED: 'Attend interview',
+  WAITLISTED: 'Await final decision',
+  ACCEPTED: 'Accepted',
+  REJECTED: 'Rejected',
+  WITHDRAWN: 'Withdrawn'
 })[status] || ''
 export async function applicationView (app, candidate = false) {
   const row = app.toObject ? app.toObject() : { ...app }

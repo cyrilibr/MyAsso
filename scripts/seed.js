@@ -36,13 +36,20 @@ async function main () {
     for (const [index, [name, slug, category]] of demos.entries()) {
       const [owner] = await User.create([{ email: 'demo.' + slug + '@example.invalid', passwordHash, role: 'ASSOCIATION' }], { session })
       const [association] = await Association.create([{
-        ownerUserId: owner._id, name, slug: 'demo-' + slug, category,
+        ownerUserId: owner._id,
+        name,
+        slug: 'demo-' + slug,
+        category,
         shortDescription: 'Association fictive de démonstration — ' + category,
         description: 'Un collectif étudiant fictif créé pour présenter le parcours de recrutement MyAsso.',
         mission: 'Développer des projets collaboratifs et accueillir de nouveaux membres.',
-        activities: ['Ateliers', 'Projets étudiants'], departments: ['Communication', 'Événements'],
-        desiredProfiles: ['Étudiants motivés'], recruitmentInfo: 'Démonstration académique : le lien externe est un exemple.',
-        applicationFormUrl: 'https://example.com/', published: index !== 11, recruitmentOpen: index < 10,
+        activities: ['Ateliers', 'Projets étudiants'],
+        departments: ['Communication', 'Événements'],
+        desiredProfiles: ['Étudiants motivés'],
+        recruitmentInfo: 'Démonstration académique : le lien externe est un exemple.',
+        applicationFormUrl: 'https://example.com/',
+        published: index !== 11,
+        recruitmentOpen: index < 10,
         applicationDeadline: new Date(Date.now() + (14 + index) * day)
       }], { session })
       associations.push(association)

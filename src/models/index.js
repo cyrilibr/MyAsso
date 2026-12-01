@@ -29,9 +29,15 @@ const associationSchema = new Schema({
   name: { type: String, required: true, unique: true, trim: true, maxlength: 150 },
   slug: { type: String, required: true, unique: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ },
   category: { type: String, required: true, trim: true, maxlength: 100 },
-  shortDescription: text(300), description: text(4000), mission: text(2000),
-  activities: strings, departments: strings, desiredProfiles: strings,
-  contactLinks: urls, socialLinks: urls, recruitmentInfo: text(2000),
+  shortDescription: text(300),
+  description: text(4000),
+  mission: text(2000),
+  activities: strings,
+  departments: strings,
+  desiredProfiles: strings,
+  contactLinks: urls,
+  socialLinks: urls,
+  recruitmentInfo: text(2000),
   applicationFormUrl: text(2000),
   published: { type: Boolean, default: false },
   recruitmentOpen: { type: Boolean, default: false },
@@ -66,7 +72,10 @@ const slotSchema = new Schema({
   start: { type: Date, required: true },
   end: { type: Date, required: true },
   duration: { type: Number, required: true, min: 5, max: 240 },
-  location: text(300), room: text(100), meetingUrl: text(2000), instructions: text(1000)
+  location: text(300),
+  room: text(100),
+  meetingUrl: text(2000),
+  instructions: text(1000)
 })
 const interviewSchema = new Schema({
   applicationId: ref('Application', { unique: true, immutable: true }),

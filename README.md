@@ -1,40 +1,59 @@
 # MyAsso
 
-Independent academic project — student association recruitment portal built with MongoDB/Mongoose, Express, React/Vite and Node.js. Applicants discover associations and track external-form applications; pre-approved association accounts manage their own recruitment.
+Projet étudiant ESILV : une plateforme de recrutement associatif. Le frontend React utilise une API Express, qui enregistre les données avec Mongoose dans MongoDB.
 
-## Quick start (local)
+## Lancer le projet
 
-Requirements: Node.js 22.12+, npm, Docker with Compose. No Atlas account is required for the local demo.
+Installer Node.js 22 (22.12 ou plus récent) et Docker Desktop. Ouvrir Docker, puis ouvrir le dossier MyAsso dans VS Code.
 
-```sh
+Première installation :
+```bash
 npm run setup
-npm run dev:all
 ```
 
-Open http://localhost:5173. Setup creates a private .env if it does not exist, generates random local credentials, installs dependencies, starts the MongoDB replica set and seeds fictional data. It does not reset or erase existing data. The demo password is in your local .env (DEMO_PASSWORD). Demo student: demo.student@edu.devinci.fr. Demo recruiter: demo.robotique@example.invalid. Another student: demo.second@edu.devinci.fr. All are fictional accounts.
+Démarrage normal :
+```bash
+npm start
+```
 
-For Atlas, configure MONGO_URI and JWT_SECRET in .env, set APP_ORIGIN to your web origin and run npm install, then npm run dev and npm run dev:client. Atlas connectivity has not been verified.
+Ouvrir http://localhost:3000. Le script de setup installe les dépendances, crée le fichier .env local, démarre MongoDB, ajoute des données fictives et compile React. Il ne supprime pas les données existantes.
 
-## Scripts
+Comptes de démonstration (mot de passe DEMO_PASSWORD dans votre .env local) :
+- Étudiant : demo.student@edu.devinci.fr
+- Association : demo.robotique@example.invalid
 
-- npm run lint / npm run lint:client
-- npm test -- --coverage (set MONGO_TEST_URI to an isolated myasso_test replica set for database integration tests)
-- npm run test:client
-- npm run build
-- npm start (serves the built client when client/dist exists)
-- npm run seed (local development database only)
-- npm run provision:association -- EMAIL NAME SLUG CATEGORY (set PROVISION_PASSWORD privately)
-- node js-practice.js (Lab 5)
+Ne jamais publier le fichier .env. Pour développer et voir les modifications React immédiatement, utiliser npm run dev:all et ouvrir http://localhost:5173.
 
-The initial lockfile was inherited from the professor template. It needs regeneration after adding Mongoose and the React workspace. Setup runs npm install; CI generates a candidate lock, runs npm ci and fails if the committed lock is stale. No dependency lock or passing CI result has been fabricated.
+## Organisation du code
 
-Existing DevOps liveness/version/info endpoints are retained. The demonstration error endpoint is limited to test/development. The application is an implementation increment, not a certified submission-ready release: integration, CI, frontend build and security/performance verification remain unexecuted in the editing environment.
+- client/src : pages React, formulaires, navigation et appels API
+- src/controllers : routes HTTP et validation des demandes
+- src/services : règles métier (candidatures, préférences, entretiens)
+- src/models : les six modèles Mongoose
+- test : tests Vitest et Supertest
+- postman : collection de requêtes REST
+- docs : conception et livrables académiques
 
-## Documentation and verification
+## MongoDB Atlas (Lab 7)
 
-- [Final audit and limitations](docs/final-audit.md)
-- [SRS traceability matrix](docs/requirements-traceability.md)
-- [Architecture](docs/architecture.md), [API](docs/api.md), [Database](docs/database.md), [Security](docs/security.md)
-- [Testing](docs/testing.md), [Deployment](docs/deployment.md), [Demo guide](docs/demo-guide.md), [Proposed Jira backlog](docs/jira-backlog.md)
+Le projet utilise la même base de code avec Atlas ou MongoDB local. Pour Atlas, créer une base de développement, configurer MONGO_URI dans .env sans partager le mot de passe, et lancer npm start. La démonstration locale peut fonctionner sans Atlas. Voir docs/deployment.md.
 
-Postman collection and local environment are available in postman/.
+## Vérification
+
+```bash
+npm run lint
+npm run lint:client
+npm test -- --coverage
+npm run test:client
+npm run build
+```
+
+Les tests d'intégration utilisent une base locale isolée, pas Atlas. GitHub Actions configure cette base automatiquement. Voir [testing](docs/testing.md) et [l'audit](docs/final-audit.md).
+
+Le premier CI a installé les dépendances, démarré MongoDB, validé 3 tests frontend et compilé React. Les corrections de formatage et le vrai package-lock.json généré par CI sont désormais intégrés. Les tests backend et la couverture doivent encore être exécutés.
+
+## Documentation
+
+[Architecture](docs/architecture.md) · [API](docs/api.md) · [Base de données](docs/database.md) · [Sécurité](docs/security.md) · [Démonstration](docs/demo-guide.md) · [Jira](docs/jira-backlog.md) · [Exigences](docs/requirements-traceability.md)
+
+Aucun hébergement payant, microservice ou service externe supplémentaire n'est nécessaire.
