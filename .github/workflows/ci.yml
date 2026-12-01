@@ -50,7 +50,33 @@ jobs:
           APP_ORIGIN: http://localhost:3000
         run: |
           npm run seed
+          # Simulate one legacy demo record, then verify the in-place upgrade.
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { writeFileSync } from 'node:fs'
+          import { connectToDb, disconnectDb } from './src/db/mongo.js'
+          import { Association, Application } from './src/models/index.js'
+          await connectToDb()
+          const robot = await Association.findOne({ slug: 'demo-robotique' })
+          assert.ok(robot)
+          writeFileSync('/tmp/myasso-demo-before.json', JSON.stringify({ associationId: robot.id, applications: await Application.countDocuments() }))
+          await Association.updateOne({ _id: robot._id }, { $set: { name: 'Atelier Robotique' }, $unset: { logoPath: 1 } })
+          await disconnectDb()
+          JS
           npm run seed
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          import { connectToDb, disconnectDb } from './src/db/mongo.js'
+          import { Association, Application } from './src/models/index.js'
+          await connectToDb()
+          const before = JSON.parse(readFileSync('/tmp/myasso-demo-before.json', 'utf8'))
+          const robot = await Association.findById(before.associationId)
+          assert.equal(robot.name, 'DaVinciBot')
+          assert.equal(robot.logoPath, '/logos/robotique.png')
+          assert.equal(await Application.countDocuments(), before.applications)
+          await disconnectDb()
+          JS
           node src/index.js &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT

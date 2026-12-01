@@ -31,8 +31,15 @@ async function main () {
         if (!original) continue
         await Association.updateOne({ _id: original._id }, { $set: { ...catalogFields(entry), departments: [], desiredProfiles: [] } }, { session, runValidators: true })
         const applications = await Application.find({ associationId: original._id }).select('_id').session(session)
-        for (const status of [...ACTIVE, 'ACCEPTED', 'REJECTED', 'WITHDRAWN']) {
-          await Notification.updateMany({ applicationId: { $in: applications.map(app => app._id) }, message: entry.oldName + ' : ' + status }, { $set: { message: entry.name + ' : ' + status } }, { session })
+        const messages = [...ACTIVE, 'ACCEPTED', 'REJECTED', 'WITHDRAWN'].map(status => entry.oldName + ' : ' + status)
+        const notifications = await Notification.find({ applicationId: { $in: applications.map(app => app._id) }, message: { $in: messages } }).session(session)
+        if (notifications.length) {
+          await Notification.bulkWrite(notifications.map(notification => ({
+            updateOne: {
+              filter: { _id: notification._id },
+              update: { $set: { message: entry.name + notification.message.slice(entry.oldName.length) } }
+            }
+          })), { session })
         }
         updated++
       }
