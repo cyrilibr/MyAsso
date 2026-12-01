@@ -9,6 +9,11 @@ export function AuthProvider ({ children }) {
     api('/auth/me').then(data => { if (active) setUser(data) }).catch(() => {}).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
+  useEffect(() => {
+    const clear = () => setUser(null)
+    window.addEventListener('myasso:unauthenticated', clear)
+    return () => window.removeEventListener('myasso:unauthenticated', clear)
+  }, [])
   async function signIn (credentials, register = false) {
     const data = await api(register ? '/auth/register' : '/auth/login', 'POST', credentials)
     setUser(data)

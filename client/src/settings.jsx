@@ -21,8 +21,8 @@ const assocFields = { name: 'Nom', category: 'Catégorie', shortDescription: 'De
 const arrays = ['activities', 'departments', 'desiredProfiles', 'contactLinks', 'socialLinks']
 const localDate = value => {
   if (!value) return ''
-  const parts = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(value))
-  return parts.replace(' ', 'T')
+  const time = new Date(value)
+  return new Date(time.getTime() - time.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
 }
 export function AssociationSettings () {
   const resource = useLoad('/associations/mine')

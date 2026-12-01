@@ -15,6 +15,7 @@ export async function api (path, method = 'GET', body) {
   let response
   try { response = await fetch('/api' + path, options) } catch { throw new ApiError('Connexion au serveur impossible.', 0) }
   const data = response.status === 204 ? null : await response.json().catch(() => null)
+  if (response.status === 401 && !['/auth/login', '/auth/register', '/auth/me'].includes(path)) window.dispatchEvent(new Event('myasso:unauthenticated'))
   if (!response.ok) throw new ApiError(data?.message || 'Requête impossible.', response.status, data?.code)
   return data
 }
