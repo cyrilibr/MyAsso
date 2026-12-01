@@ -8,6 +8,7 @@ import { browserSecurity } from './middleware/security.js'
 import { ready } from './db/mongo.js'
 import auth from './controllers/auth.js'
 import associations, { profileRouter } from './controllers/associations.js'
+import { applications, interviews, notifications, dashboard, account } from './controllers/recruitment.js'
 import version from './routes/auto/version.route.js'
 import info from './routes/auto/info.route.js'
 import boom from './routes/auto/boom.route.js'
@@ -24,6 +25,11 @@ app.use('/api', (_req, res, next) => ready() ? next() : res.status(503).json({ e
 app.use('/api/auth', auth)
 app.use('/api/associations', associations)
 app.use('/api/profile', profileRouter)
+app.use('/api/applications', applications)
+app.use('/api/interviews', interviews)
+app.use('/api/notifications', notifications)
+app.use('/api/dashboard', dashboard)
+app.use('/api/account', account)
 app.use('/api', (_req, res) => res.status(404).json({ error: true, code: 'NOT_FOUND', message: 'Resource not found' }))
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../client/dist')
 if (fs.existsSync(path.join(dist, 'index.html'))) {
