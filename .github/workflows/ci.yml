@@ -1,46 +1,54 @@
 name: CI
-
 on:
   push:
-    branches: [ "main", "feature/**" ]
+    branches: [main, "feature/**"]
   pull_request:
-    branches: [ "main" ]
-
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
-
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
+    env:
+      MONGO_TEST_URI: mongodb://127.0.0.1:27017/myasso_test?replicaSet=rs0
+      NODE_ENV: test
     steps:
-      # 1) Checkout source
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # 2) Setup Node with caching for npm
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
-      # 3) Install dependencies
+      # Transitional step while the changed workspace manifest awaits a network-generated lockfile.
+      - name: Resolve lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit
       - name: Install dependencies
         run: npm ci
-
-      # 4) Lint
-      - name: Lint
+      - name: Start isolated MongoDB replica set
+        run: docker compose up -d --wait
+      - name: Backend lint
         run: npm run lint
-
-      # 5) Test with coverage
-      - name: Test (with coverage)
+      - name: Frontend lint
+        run: npm run lint:client
+      - name: Unit and integration tests with enforced coverage
         run: npm test -- --coverage
-
-      # 6) Upload coverage folder as an artifact (viewable in Actions UI)
-      - name: Upload coverage artifact
-        uses: actions/upload-artifact@v4
+      - name: Frontend tests
         if: always()
+        run: npm run test:client
+      - name: Production build
+        if: always()
+        run: npm run build
+      - name: Upload coverage and resolved lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: coverage-report
-          path: coverage
+          name: myasso-verification
+          path: |
+            coverage/
+            package-lock.json
+      - name: Require committed reproducible dependency lock
+        if: always()
+        run: git diff --exit-code -- package-lock.json
+      - name: Stop test database
+        if: always()
+        run: docker compose down -v

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import bcrypt from 'bcryptjs'
 import { User, Association, Application, Interview, Notification, ApplicantProfile } from '../models/index.js'
 import { transaction } from '../db/mongo.js'
 import { ACTIVE, canTransition, recruiting, validOrder } from './recruitmentRules.js'
@@ -60,6 +61,9 @@ export async function submit (user, associationId, confirmed) {
 }
 export async function changeStatus (app, to, actor, session) {
   if (!canTransition(app.status, to, actor)) fail(409, 'INVALID_TRANSITION', 'This status transition is not permitted')
+  if (actor === 'ASSOCIATION' && app.status === 'INTERVIEW_SCHEDULED' && ['ACCEPTED', 'WAITLISTED', 'REJECTED'].includes(to)) {
+    if (!await Interview.exists({ applicationId: app._id, status: 'CONFIRMED' }).session(session)) fail(409, 'INTERVIEW_REQUIRED', 'A confirmed interview is required')
+  }
   app.status = to
   app.statusHistory.push({ status: to, changedAt: new Date() })
   if (!ACTIVE.includes(to)) app.preferenceRank = null
@@ -93,7 +97,7 @@ export async function anonymize (user) {
     for (const app of rows) await changeStatus(app, 'WITHDRAWN', 'APPLICANT', session)
     await ApplicantProfile.updateOne({ userId: user._id }, { $set: { firstName: 'Deleted', lastName: 'Applicant', promotion: '', specialization: '', bio: '', currentAssociations: [] } }, { session })
     await Notification.deleteMany({ recipientId: user._id }, { session })
-    await User.updateOne({ _id: user._id }, { $set: { email: 'deleted-' + randomUUID() + '@invalid.example', passwordHash: randomUUID(), deletedAt: new Date() }, $inc: { sessionVersion: 1 } }, { session })
+    await User.updateOne({ _id: user._id }, { $set: { email: 'deleted-' + randomUUID() + '@invalid.example', passwordHash: await bcrypt.hash(randomUUID(), 12), deletedAt: new Date() }, $inc: { sessionVersion: 1 } }, { session })
   })
 }
 export const nextAction = status => ({

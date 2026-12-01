@@ -1,0 +1,18 @@
+import fs from 'node:fs'
+import { randomBytes } from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+function run (command, args) {
+  const result = spawnSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' })
+  if (result.status !== 0) throw new Error('Command failed: ' + command + ' ' + args.join(' '))
+}
+if (!fs.existsSync('.env')) {
+  const env = fs.readFileSync('.env.example', 'utf8')
+    .replace('JWT_SECRET=', 'JWT_SECRET=' + randomBytes(48).toString('hex'))
+    .replace('DEMO_PASSWORD=', 'DEMO_PASSWORD=' + randomBytes(18).toString('hex'))
+  fs.writeFileSync('.env', env, { flag: 'wx', mode: 0o600 })
+  console.log('Created private local .env. Demo password is stored there.')
+}
+run('npm', ['install'])
+run('docker', ['compose', 'up', '-d', '--wait'])
+run('npm', ['run', 'seed'])
+console.log('Local setup complete. Run npm run dev:all.')

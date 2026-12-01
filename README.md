@@ -1,23 +1,31 @@
 # MyAsso
 
-Student association recruitment portal (ESILV academic project). MongoDB / Mongoose, Express, React (frontend pending), Node.js.
+Independent academic project — student association recruitment portal built with MongoDB/Mongoose, Express, React/Vite and Node.js. Applicants discover associations and track external-form applications; pre-approved association accounts manage their own recruitment.
 
-## Development
+## Quick start (local)
 
-Node 22.12+ and a MongoDB replica set (Atlas or local Docker Compose) are required.
+Requirements: Node.js 22.12+, npm, Docker with Compose. No Atlas account is required for the local demo.
+
 ```sh
-npm install
-cp .env.example .env
-docker compose up -d
-npm run dev
+npm run setup
+npm run dev:all
 ```
-Set JWT_SECRET to a random secret of at least 32 characters and MONGO_URI to your development database. Never commit .env. The API listens on port 3000. No production credentials are included.
 
-The dependency manifest changed during implementation. The inherited lockfile is stale until a network-enabled npm install regenerates it. This is explicitly tracked as a build blocker; do not claim reproducible npm ci before updating the lockfile.
+Open http://localhost:5173. Setup creates a private .env if it does not exist, generates random local credentials, installs dependencies, starts the MongoDB replica set and seeds fictional data. It does not reset or erase existing data. The demo password is in your local .env (DEMO_PASSWORD). Demo student: demo.student@edu.devinci.fr. Demo recruiter: demo.robotique@example.invalid. Another student: demo.second@edu.devinci.fr. All are fictional accounts.
 
-API: GET /health (process liveness), GET /api/health (database readiness), /version, /info, /api/auth/register, /api/auth/login, /api/auth/logout, /api/auth/me, /api/associations, /api/associations/mine, /api/profile.
-Use X-MyAsso-Request: 1 for state-changing API requests and retain the HTTP-only session cookie. Association accounts are provisioned only via the controlled script, not public signup.
+For Atlas, configure MONGO_URI and JWT_SECRET in .env, set APP_ORIGIN to your web origin and run npm install, then npm run dev and npm run dev:client. Atlas connectivity has not been verified.
 
-## Verification
+## Scripts
 
-Run npm run lint and npm test -- --coverage. Coverage thresholds are 80% in all four metrics. No test execution or Atlas connection has been verified in this environment. See docs/implementation-status.md.
+- npm run lint / npm run lint:client
+- npm test -- --coverage (set MONGO_TEST_URI to an isolated myasso_test replica set for database integration tests)
+- npm run test:client
+- npm run build
+- npm start (serves the built client when client/dist exists)
+- npm run seed (local development database only)
+- npm run provision:association -- EMAIL NAME SLUG CATEGORY (set PROVISION_PASSWORD privately)
+- node js-practice.js (Lab 5)
+
+The initial lockfile was inherited from the professor template. It needs regeneration after adding Mongoose and the React workspace. Setup runs npm install; CI generates a candidate lock, runs npm ci and fails if the committed lock is stale. No dependency lock or passing CI result has been fabricated.
+
+Existing DevOps liveness/version/info endpoints are retained. The demonstration error endpoint is limited to test/development. The application is an implementation increment, not a certified submission-ready release: integration, CI, frontend build and security/performance verification remain unexecuted in the editing environment.

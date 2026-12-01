@@ -11,12 +11,15 @@
     "dev": "nodemon src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src test scripts vitest.config.js --ext .js",
+    "lint": "eslint src test scripts js-practice.js vitest.config.js --ext .js",
     "provision:association": "node scripts/provision-association.js",
     "lint:client": "npm run lint --workspace client",
     "dev:client": "npm run dev --workspace client",
     "test:client": "npm run test --workspace client",
-    "build": "npm run build --workspace client"
+    "build": "npm run build --workspace client",
+    "setup": "node scripts/setup-local.js",
+    "dev:all": "node scripts/dev-all.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
