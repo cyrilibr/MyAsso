@@ -57,3 +57,9 @@ Le [CI du commit 37bbf24](https://github.com/cyrilibr/MyAsso/actions/runs/466607
 [Architecture](docs/architecture.md) · [API](docs/api.md) · [Base de données](docs/database.md) · [Sécurité](docs/security.md) · [Démonstration](docs/demo-guide.md) · [Jira](docs/jira-backlog.md) · [Exigences](docs/requirements-traceability.md)
 
 Aucun hébergement payant, microservice ou service externe supplémentaire n'est nécessaire.
+
+## Catalogue réel (démonstration non officielle)
+
+Les 12 associations sont issues de l'annuaire public du Pôle Léonard de Vinci : https://www.devinci.fr/vie-etudiante/associations-etudiantes/. Les descriptions sont reformulées. Les comptes, formulaires, décisions, dates et entretiens sont des simulations, sans lien avec les recrutements réels. Les logos restent la propriété de leurs ayants droit. Le setup télécharge les images publiques dans client/public/logos avant la compilation ; si une image n'est pas disponible, ses initiales sont affichées.
+
+Pour mettre à jour une ancienne installation : arrêter le serveur, exécuter git pull puis npm run setup et npm start. Le script met à jour les fiches fictives d'origine dans la base de démonstration existante (locale ou Atlas), sans supprimer les comptes, candidatures ou entretiens. Les identifiants des associations et les identifiants de connexion restent inchangés. Les modifications apportées aux fiches déjà renommées ne sont pas écrasées.

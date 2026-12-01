@@ -50,6 +50,7 @@ jobs:
           APP_ORIGIN: http://localhost:3000
         run: |
           npm run seed
+          npm run seed
           node src/index.js &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
@@ -61,7 +62,8 @@ jobs:
           const directory = await fetch(base + '/associations')
           assert.equal(directory.status, 200)
           const data = await directory.json()
-          assert.equal(data.total, 11)
+          assert.equal(data.total, 12)
+          assert.ok(data.items.some(a => a.name === 'DaVinciBot' && a.logoPath === '/logos/robotique.png'))
           const login = await fetch(base + '/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-MyAsso-Request': '1' },

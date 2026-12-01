@@ -1,6 +1,6 @@
 # Oral defense / demo
 
-Run npm run setup once, then npm start. Open http://localhost:3000. Use Docker for the local demo or configure Atlas as described in deployment.md. Use DEMO_PASSWORD from your private .env. Student demo.student@edu.devinci.fr; association demo.robotique@example.invalid. Example external URLs are explicitly fictional and do not verify real Google Forms responses.
+Run npm run setup once, then npm start. Open http://localhost:3000. Use Docker for the local demo or configure Atlas as described in deployment.md. Use DEMO_PASSWORD from your private .env. Student demo.student@edu.devinci.fr; association demo.robotique@example.invalid. The association names and logos come from the public Pôle directory. Accounts, recruitment and external-form URLs are fictional; no real submission is sent to any association. The demo recruiter email remains demo.robotique@example.invalid (DaVinciBot).
 
 1. Browse published associations anonymously, search/filter, then inspect an association.
 2. Register a fresh fictional @edu.devinci.fr student account; edit profile.

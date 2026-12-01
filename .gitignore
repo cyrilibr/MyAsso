@@ -51,3 +51,5 @@ Thumbs.db
 
 # Optional: ignore GitHub workflows cache
 .github/workflows/*.cache
+# Public logos cached locally by the setup script
+client/public/logos/

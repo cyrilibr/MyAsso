@@ -29,6 +29,7 @@ const associationSchema = new Schema({
   name: { type: String, required: true, unique: true, trim: true, maxlength: 150 },
   slug: { type: String, required: true, unique: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ },
   category: { type: String, required: true, trim: true, maxlength: 100 },
+  logoPath: text(200),
   shortDescription: text(300),
   description: text(4000),
   mission: text(2000),

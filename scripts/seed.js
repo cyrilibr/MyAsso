@@ -4,20 +4,7 @@ import mongoose from 'mongoose'
 import { connectToDb, disconnectDb, transaction } from '../src/db/mongo.js'
 import { User, Association, ApplicantProfile, Application, Interview, Notification } from '../src/models/index.js'
 import { ACTIVE, validPassword } from '../src/services/recruitmentRules.js'
-const demos = [
-  ['Atelier Robotique', 'robotique', 'Technologie'],
-  ['Campus Solidaire', 'solidarite', 'Solidarité'],
-  ['Studio Créatif', 'creatif', 'Culture'],
-  ['Terre & Avenir', 'terre', 'Environnement'],
-  ['Cercle Finance', 'finance', 'Économie'],
-  ['Club Outdoor', 'outdoor', 'Sport'],
-  ['Scène Étudiante', 'scene', 'Culture'],
-  ['Data Explorers', 'data', 'Technologie'],
-  ['Voix du Campus', 'voix', 'Média'],
-  ['Projet Horizon', 'horizon', 'International'],
-  ['Campus Jeux', 'jeux', 'Loisirs'],
-  ['Sport Collectif', 'sport', 'Sport']
-]
+import { catalog, catalogFields } from './association-catalog.js'
 const day = 86400000
 async function main () {
   const uri = process.env.MONGO_URI || ''
@@ -34,26 +21,33 @@ async function main () {
   const passwordHash = await bcrypt.hash(password, 12)
   await transaction(async session => {
     if (await User.exists({ email: 'demo.student@edu.devinci.fr' }).session(session)) {
-      console.log('Demo already exists. No data or credentials changed.')
+      // Upgrade only original demo records, not user-created associations.
+      // Keep IDs, account passwords, applications, interview slots and ranking.
+      let updated = 0
+      for (const entry of catalog) {
+        const owner = await User.findOne({ email: 'demo.' + entry.slug + '@example.invalid', role: 'ASSOCIATION' }).session(session)
+        if (!owner) continue
+        const original = await Association.findOne({ ownerUserId: owner._id, slug: 'demo-' + entry.slug, name: entry.oldName }).session(session)
+        if (!original) continue
+        await Association.updateOne({ _id: original._id }, { $set: { ...catalogFields(entry), departments: [], desiredProfiles: [] } }, { session, runValidators: true })
+        const applications = await Application.find({ associationId: original._id }).select('_id').session(session)
+        for (const status of [...ACTIVE, 'ACCEPTED', 'REJECTED', 'WITHDRAWN']) {
+          await Notification.updateMany({ applicationId: { $in: applications.map(app => app._id) }, message: entry.oldName + ' : ' + status }, { $set: { message: entry.name + ' : ' + status } }, { session })
+        }
+        updated++
+      }
+      console.log('Catalogue updated: ' + updated + ' associations. Existing demo accounts and applications preserved.')
       return
     }
     const associations = []
-    for (const [index, [name, slug, category]] of demos.entries()) {
+    for (const [index, entry] of catalog.entries()) {
+      const { slug } = entry
       const [owner] = await User.create([{ email: 'demo.' + slug + '@example.invalid', passwordHash, role: 'ASSOCIATION' }], { session })
       const [association] = await Association.create([{
         ownerUserId: owner._id,
-        name,
         slug: 'demo-' + slug,
-        category,
-        shortDescription: 'Association fictive de démonstration — ' + category,
-        description: 'Un collectif étudiant fictif créé pour présenter le parcours de recrutement MyAsso.',
-        mission: 'Développer des projets collaboratifs et accueillir de nouveaux membres.',
-        activities: ['Ateliers', 'Projets étudiants'],
-        departments: ['Communication', 'Événements'],
-        desiredProfiles: ['Étudiants motivés'],
-        recruitmentInfo: 'Démonstration académique : le lien externe est un exemple.',
+        ...catalogFields(entry),
         applicationFormUrl: 'https://example.com/',
-        published: index !== 11,
         recruitmentOpen: index < 10,
         applicationDeadline: new Date(Date.now() + (14 + index) * day)
       }], { session })

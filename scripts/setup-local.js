@@ -20,5 +20,6 @@ if (process.env.MONGO_URI?.startsWith('mongodb+srv://')) {
   run('docker', ['compose', 'up', '-d', '--wait'])
   run('npm', ['run', 'seed'])
 }
+run('node', ['scripts/download-logos.js'])
 run('npm', ['run', 'build'])
 console.log('Setup complete. Run npm start and open http://localhost:3000.')

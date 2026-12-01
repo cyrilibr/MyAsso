@@ -62,9 +62,20 @@ export function State ({ resource, children }) {
   if (resource.error) return <div><Notice error={resource.error} /><button onClick={resource.refresh}>Réessayer</button></div>
   return resource.data == null ? <Empty /> : children(resource.data)
 }
+export function AssociationLogo ({ association }) {
+  const [failed, setFailed] = useState(false)
+  const logo = association.logoPath
+  return (
+    <div className='avatar association-logo'>
+      {logo && !failed
+        ? <img src={logo} alt={'Logo ' + association.name} onError={() => setFailed(true)} />
+        : association.name.slice(0, 2).toUpperCase()}
+    </div>
+  )
+}
 export function AssociationCard ({ association }) {
   return <article className='card association-card'>
-    <div className='card-top'><div className='avatar'>{association.name.slice(0, 2).toUpperCase()}</div><OpenBadge value={association.isRecruiting} /></div>
+    <div className='card-top'><AssociationLogo association={association} /><OpenBadge value={association.isRecruiting} /></div>
     <p className='eyebrow'>{association.category}</p><h2>{association.name}</h2><p>{association.shortDescription || association.description}</p>
     <div className='card-bottom'><small className='muted'>Clôture : {fmtDate(association.applicationDeadline)}</small><Link className='text-link' to={'/associations/' + association._id}>Découvrir →</Link></div>
   </article>
