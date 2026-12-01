@@ -27,8 +27,8 @@ router.post('/submit_application', async (req, res) => {
     }
 
     return res.status(201).json(newApplication)
-  } catch (err) {
-    return res.status(500).json({ error: true, message: err.message })
+  } catch (_err) {
+    return res.status(500).json({ error: true, message: 'Internal Server Error' })
   }
 })
 

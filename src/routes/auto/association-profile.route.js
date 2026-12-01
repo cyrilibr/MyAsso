@@ -15,7 +15,7 @@ router.put('/associations/:id', async (req, res) => {
     if (externalFormUrl && externalFormUrl.trim() !== '') {
       // Exige un schéma (http/https) et un nom de domaine valide avec extension
       const urlPattern = /^https?:\/\/[^\s/$.?#].[^\s]*$/i
-      
+
       if (!urlPattern.test(externalFormUrl.trim())) {
         return res.status(400).json({
           error: 'Format du lien de formulaire externe invalide.'
@@ -36,8 +36,8 @@ router.put('/associations/:id', async (req, res) => {
       message: 'Profil de l\'association mis à jour avec succès.',
       association: updatedAssociation
     })
-  } catch (err) {
-    return res.status(500).json({ error: true, message: err.message })
+  } catch (_err) {
+    return res.status(500).json({ error: true, message: 'Internal Server Error' })
   }
 })
 

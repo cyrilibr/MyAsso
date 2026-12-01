@@ -1,7 +1,3 @@
-/**
- * Unit tests for src/utils/errorHandler.js.
- * We stub a minimal `res` object to capture status and body.
- */
 import { describe, it, expect } from 'vitest'
 import { errorHandler } from '../../src/utils/errorHandler.js'
 
@@ -15,17 +11,21 @@ function makeRes () {
 }
 
 describe('errorHandler', () => {
-  it('defaults to 500 with generic message', () => {
+  it('hides internal details', () => {
     const res = makeRes()
-    errorHandler({}, {}, res, () => {})
+    errorHandler(new Error('private database details'), {}, res, () => {})
     expect(res.statusCode).toBe(500)
-    expect(res.body).toEqual({ error: true, message: 'Internal Server Error' })
+    expect(res.body).toEqual({ error: true, code: 'INTERNAL_ERROR', message: 'Internal Server Error' })
   })
-
-  it('uses provided status and message', () => {
+  it('preserves public client errors', () => {
     const res = makeRes()
-    errorHandler({ status: 418, message: 'teapot' }, {}, res, () => {})
+    errorHandler({ status: 418, message: 'teapot', code: 'TEAPOT' }, {}, res, () => {})
     expect(res.statusCode).toBe(418)
-    expect(res.body).toEqual({ error: true, message: 'teapot' })
+    expect(res.body).toEqual({ error: true, code: 'TEAPOT', message: 'teapot' })
+  })
+  it('rejects invalid HTTP codes', () => {
+    const res = makeRes()
+    errorHandler({ status: 200 }, {}, res, () => {})
+    expect(res.statusCode).toBe(500)
   })
 })

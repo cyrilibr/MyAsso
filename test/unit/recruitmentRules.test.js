@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+import { ACTIVE, STATUSES, canTransition, recruiting, overlaps, validOrder, eligibleEmail, validPassword } from '../../src/services/recruitmentRules.js'
+
+describe('SRS recruitment rules', () => {
+  it('allows only the recruiter transitions in the state machine', () => {
+    expect(canTransition('SUBMITTED', 'UNDER_REVIEW', 'ASSOCIATION')).toBe(true)
+    expect(canTransition('UNDER_REVIEW', 'FORM_VALIDATED', 'ASSOCIATION')).toBe(true)
+    expect(canTransition('UNDER_REVIEW', 'REJECTED', 'ASSOCIATION')).toBe(true)
+    expect(canTransition('INTERVIEW_SCHEDULED', 'WAITLISTED', 'ASSOCIATION')).toBe(true)
+    expect(canTransition('WAITLISTED', 'ACCEPTED', 'ASSOCIATION')).toBe(true)
+    expect(canTransition('WAITLISTED', 'REJECTED', 'ASSOCIATION')).toBe(true)
+    expect(canTransition('SUBMITTED', 'ACCEPTED', 'ASSOCIATION')).toBe(false)
+    expect(canTransition('REJECTED', 'UNDER_REVIEW', 'ASSOCIATION')).toBe(false)
+  })
+  it('restricts withdrawal, proposal and confirmation to their actors', () => {
+    for (const status of ACTIVE) expect(canTransition(status, 'WITHDRAWN', 'APPLICANT')).toBe(true)
+    for (const status of STATUSES.filter(x => !ACTIVE.includes(x))) expect(canTransition(status, 'WITHDRAWN', 'APPLICANT')).toBe(false)
+    expect(canTransition('FORM_VALIDATED', 'INTERVIEW_PROPOSED', 'PROPOSAL')).toBe(true)
+    expect(canTransition('SUBMITTED', 'INTERVIEW_PROPOSED', 'PROPOSAL')).toBe(false)
+    expect(canTransition('INTERVIEW_PROPOSED', 'INTERVIEW_SCHEDULED', 'CONFIRMATION')).toBe(true)
+    expect(canTransition('SUBMITTED', 'INTERVIEW_SCHEDULED', 'CONFIRMATION')).toBe(false)
+    expect(canTransition('FORM_VALIDATED', 'INTERVIEW_PROPOSED', 'ASSOCIATION')).toBe(false)
+    expect(canTransition('SUBMITTED', 'UNDER_REVIEW', 'VISITOR')).toBe(false)
+  })
+  it('checks publication, recruitment and deadline', () => {
+    const now = new Date('2027-01-01')
+    expect(recruiting({ published: true, recruitmentOpen: true }, now)).toBe(true)
+    expect(recruiting({ published: false, recruitmentOpen: true }, now)).toBe(false)
+    expect(recruiting({ published: true, recruitmentOpen: false }, now)).toBe(false)
+    expect(recruiting({ published: true, recruitmentOpen: true, applicationDeadline: now }, now)).toBe(false)
+    expect(recruiting({ published: true, recruitmentOpen: true, applicationDeadline: '2027-01-02' }, now)).toBe(true)
+  })
+  it('detects overlap but permits adjacent intervals', () => {
+    expect(overlaps(0, 100, 50, 150)).toBe(true)
+    expect(overlaps(0, 100, 100, 200)).toBe(false)
+    expect(overlaps(100, 200, 0, 100)).toBe(false)
+  })
+  it('validates a complete unique preference order', () => {
+    expect(validOrder(['b', 'a'], ['a', 'b'])).toBe(true)
+    expect(validOrder(['a', 'a'], ['a', 'b'])).toBe(false)
+    expect(validOrder(['a'], ['a', 'b'])).toBe(false)
+    expect(validOrder(['a', 'c'], ['a', 'b'])).toBe(false)
+    expect(validOrder(null, [])).toBe(false)
+    expect(validOrder([1], ['1'])).toBe(false)
+  })
+  it('validates credentials without logging them', () => {
+    expect(eligibleEmail(' Student@EDU.DEVINCI.FR ')).toBe(true)
+    expect(eligibleEmail('student@edu.devinci.fr.evil.example')).toBe(false)
+    expect(eligibleEmail(null)).toBe(false)
+    expect(validPassword('not-a-real-password')).toBe(true)
+    expect(validPassword('short')).toBe(false)
+    expect(validPassword('a'.repeat(73))).toBe(false)
+    expect(validPassword(null)).toBe(false)
+  })
+})
