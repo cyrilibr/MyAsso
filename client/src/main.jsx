@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Outlet, Navigate, Link, NavLink, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth.jsx'
@@ -9,29 +9,63 @@ import { Loading } from './ui.jsx'
 import './styles.css'
 function Shell () {
   const { user } = useAuth()
-  let nav = [['/associations', 'Associations'], ['/login', 'Connexion']]
-  if (user?.role === 'APPLICANT') nav = [['/dashboard', 'Tableau de bord'], ['/associations', 'Associations'], ['/applications', 'Candidatures'], ['/preferences', 'Préférences'], ['/interviews', 'Entretiens'], ['/notifications', 'Notifications'], ['/profile', 'Profil'], ['/account', 'Compte']]
-  if (user?.role === 'ASSOCIATION') nav = [['/dashboard', 'Tableau de bord'], ['/applications', 'Candidats'], ['/association/settings', 'Mon association'], ['/interviews', 'Entretiens'], ['/notifications', 'Notifications'], ['/account', 'Compte']]
+  const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const recruiter = user?.role === 'ASSOCIATION'
+  const nav = [
+    ['/dashboard', 'Tableau de bord'],
+    [recruiter ? '/association/settings' : '/associations', recruiter ? 'Mon association' : 'Associations'],
+    ['/applications', recruiter ? 'Candidats' : 'Candidatures'],
+    ...(!recruiter ? [['/preferences', 'Préférences']] : []),
+    ['/interviews', 'Entretiens'], ['/notifications', 'Notifications'],
+    ...(!recruiter ? [['/profile', 'Profil']] : []),
+    ['/account', 'Compte']
+  ]
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    setMenuOpen(false)
+    window.scrollTo(0, 0)
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }, [pathname])
+
   return (
-    <>
+    <div className='site'>
       <a className='skip' href='#main'>Aller au contenu</a>
       <header className='topbar'>
-        <Link className='brand' to='/'>
-          <span className='brand-icon'>M+</span>MyAsso<span className='brand-dot'>.</span>
-        </Link>
-        <nav aria-label='Navigation principale'>
-          {nav.map(([url, name]) => <NavLink key={url} to={url}>{name}</NavLink>)}
-        </nav>
-        {!user && <Link className='button compact' to='/register'>S’inscrire</Link>}
+        <div className='site-width topbar-inner'>
+          <Link className='brand' to='/'><span className='brand-icon' aria-hidden='true'>M<span>+</span></span>MyAsso</Link>
+          <nav className='public-nav' aria-label='Navigation publique'>
+            <NavLink to='/associations'>Associations</NavLink>
+          </nav>
+          <div className='topbar-actions'>
+            {user
+              ? <Link className='button compact secondary workspace-link' to='/dashboard'>Mon espace <span aria-hidden='true'>↗</span></Link>
+              : <><NavLink className='sign-in-link' to='/login'>Connexion</NavLink><Link className='button compact' to='/register'>S’inscrire</Link></>}
+          </div>
+        </div>
       </header>
-      <main id='main' className='container'>
-        <Outlet />
-      </main>
+      <div className={'site-width page-layout' + (user ? ' workspace' : '')}>
+        {user && <aside className='workspace-sidebar' onKeyDown={e => {
+          if (e.key === 'Escape' && menuOpen) {
+            setMenuOpen(false)
+            document.getElementById('workspace-menu')?.focus()
+          }
+        }}>
+          <p className='workspace-title'>{recruiter ? 'Espace association' : 'Espace étudiant'}</p>
+          <button id='workspace-menu' className='secondary workspace-toggle' aria-expanded={menuOpen} aria-controls='workspace-navigation' onClick={() => setMenuOpen(!menuOpen)}>{recruiter ? 'Espace association' : 'Espace étudiant'} <span aria-hidden='true'>{menuOpen ? '−' : '+'}</span></button>
+          <nav id='workspace-navigation' className={menuOpen ? 'is-open' : ''} aria-label='Navigation de mon espace'>
+            {nav.map(([url, name]) => <NavLink key={url} to={url} onClick={() => setMenuOpen(false)}>{name}</NavLink>)}
+          </nav>
+        </aside>}
+        <main id='main' className='container' tabIndex={-1}><Outlet /></main>
+      </div>
       <footer>
-        <span>MyAsso © {new Date().getFullYear()}</span>
-        <span>Projet académique indépendant · Vie associative étudiante</span>
+        <div className='site-width footer-inner'><strong>MyAsso</strong><span>Projet étudiant ESILV · Plateforme de démonstration</span><Link to='/associations'>Annuaire des associations</Link></div>
       </footer>
-    </>
+    </div>
   )
 }
 function Protected ({ role }) {
@@ -54,7 +88,6 @@ function App () {
             <Route path='login' element={<AuthPage />} />
             <Route path='register' element={<AuthPage register />} />
 
-            {/* Pages available to both authenticated roles. */}
             <Route element={<Protected />}>
               <Route path='dashboard' element={<Dashboard />} />
               <Route path='applications' element={<Applications />} />
@@ -64,13 +97,11 @@ function App () {
               <Route path='account' element={<Account />} />
             </Route>
 
-            {/* Pages reserved for applicants. */}
             <Route element={<Protected role='APPLICANT' />}>
               <Route path='preferences' element={<Preferences />} />
               <Route path='profile' element={<Profile />} />
             </Route>
 
-            {/* Pages reserved for association accounts. */}
             <Route element={<Protected role='ASSOCIATION' />}>
               <Route path='association/settings' element={<AssociationSettings />} />
             </Route>
