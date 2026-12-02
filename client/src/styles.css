@@ -110,18 +110,13 @@ legend { padding: 0 6px; font-weight: 700; }
 .brand, .topbar-actions { display: flex; align-items: center; gap: 12px; }
 .brand { font-size: 1.48rem; letter-spacing: -.065em; font-weight: 820; text-decoration: none; white-space: nowrap; }
 .brand-icon {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  color: white;
-  background: var(--accent);
-  font-size: .95rem;
-  letter-spacing: -.06em;
+  display: block;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
 }
-.brand-icon span { color: #f8c9a6; }
+
 .public-nav a, .sign-in-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: .91rem; font-weight: 650; text-decoration: none; }
 .public-nav a:hover, .public-nav a.active, .sign-in-link:hover, .sign-in-link.active { color: var(--accent); text-decoration: underline; text-underline-offset: .3em; }
 .page-layout { flex: 1; display: grid; align-content: start; align-items: start; padding-block: 40px 72px; }
@@ -315,6 +310,7 @@ a.metric:hover { border-top-color: var(--accent); background: #fcf6f7; }
   .public-nav { grid-row: 2; grid-column: 1 / -1; }
   .public-nav a { min-height: 38px; }
   .topbar-actions { gap: 9px; }
+  .brand-icon { width: 36px; height: 36px; }
   .sign-in-link { font-size: .83rem; }
   .page-layout { padding-block: 22px 44px; }
   .hero-copy { padding: 24px; }

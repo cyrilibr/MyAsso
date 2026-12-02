@@ -36,7 +36,7 @@ function Shell () {
       <a className='skip' href='#main'>Aller au contenu</a>
       <header className='topbar'>
         <div className='site-width topbar-inner'>
-          <Link className='brand' to='/'><span className='brand-icon' aria-hidden='true'>M<span>+</span></span>MyAsso</Link>
+          <Link className='brand' to='/'><img className='brand-icon' src='/images/esilv-logo.png' alt='ESILV' width='48' height='48' />MyAsso</Link>
           <nav className='public-nav' aria-label='Navigation publique'>
             <NavLink to='/associations'>Associations</NavLink>
           </nav>
